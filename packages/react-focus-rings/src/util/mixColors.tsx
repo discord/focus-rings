@@ -1,11 +1,19 @@
 import Color from "./Color";
 
+/**
+ * Blend `color1` on top of `color2`, using source-over compositing for colors
+ * with non-premultiplied alpha.
+ * https://www.w3.org/TR/compositing-1/#generalformulas
+ */
 export default function mixColors(color1: Color, color2: Color): Color {
-  const alpha = color1.alpha;
-  const r = (1 - alpha) * color2.red + alpha * color1.red;
-  const g = (1 - alpha) * color2.green + alpha * color1.green;
-  const b = (1 - alpha) * color2.blue + alpha * color1.blue;
-  const a = color1.alpha + color2.alpha * (1 - color1.alpha);
+  const weight1 = color1.alpha;
+  const weight2 = color2.alpha * (1 - color1.alpha);
+  const alpha = weight1 + weight2;
+  if (alpha === 0) return new Color(0, 0, 0, 0);
 
-  return new Color(r, g, b, a);
+  const r = (color1.red * weight1 + color2.red * weight2) / alpha;
+  const g = (color1.green * weight1 + color2.green * weight2) / alpha;
+  const b = (color1.blue * weight1 + color2.blue * weight2) / alpha;
+
+  return new Color(r, g, b, alpha);
 }
