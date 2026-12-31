@@ -35,9 +35,11 @@ export function getBackgroundColorFromAncestry(ancestry: FocusRingAncestry): Col
   for (const ancestor of parentStyles) {
     const layerColor = Color.parseString(ancestor.backgroundColor);
     if (layerColor == null) continue;
-    if (layerColor.alpha > 0.95) return layerColor;
 
     colors.push(layerColor);
+    // Nothing underneath an opaque layer is visible, but any translucent layers
+    // above it still need to be blended onto it.
+    if (layerColor.alpha > 0.95) break;
   }
 
   colors.push(new Color(255, 255, 255, 1));
